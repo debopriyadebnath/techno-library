@@ -1,96 +1,127 @@
-<!DOCTYPE html>
 
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-```
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login | TECHNO Library</title>
 
-<title>Student Login | TECHNO Library</title>
-
-<link rel="stylesheet" href="css/style.css">
-```
-
+    <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body class="auth-page">
 
-```
-<div class="auth-box">
+    <div class="auth-box">
 
-    <a href="login.html" class="back-link">
-        ← Back
-    </a>
+        <a href="login.html" class="back-link">
+            ← Back
+        </a>
 
-    <div class="auth-logo">
-        TECHNO<span>LIBRARY</span>
-    </div>
+        <div class="auth-logo">
+            TECHNO<span>LIBRARY</span>
+        </div>
 
-    <div class="auth-heading">
+        <div class="auth-heading">
 
-        <p class="eyebrow">STUDENT PORTAL</p>
+            <p class="eyebrow">STUDENT PORTAL</p>
 
-        <h1>
-            Welcome<br>
-            <em>back.</em>
-        </h1>
+            <h1>
+                Welcome<br>
+                <em>back.</em>
+            </h1>
 
-        <p>
-            Sign in to access your library account.
+            <p>
+                Sign in to access your library account.
+            </p>
+
+        </div>
+
+        <form id="studentLoginForm">
+
+            <input type="hidden" name="role" value="student">
+
+            <label>Email</label>
+
+            <input
+                type="email"
+                name="email"
+                placeholder="Enter your email"
+                required
+            >
+
+            <label>Password</label>
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Enter your password"
+                required
+            >
+
+            <div class="form-options">
+
+                <label class="remember">
+                    <input type="checkbox">
+                    Remember me
+                </label>
+
+                <a href="#">Forgot password?</a>
+
+            </div>
+
+            <button type="submit" class="form-btn">
+                Login as Student →
+            </button>
+
+        </form>
+
+        <p class="auth-footer">
+            Not a student?
+            <a href="teacher-login.html">Teacher login</a>
         </p>
 
     </div>
 
+    <script>
+        document.getElementById("studentLoginForm").addEventListener("submit", async function (e) {
 
-    <form action="student-dashboard.html">
+            e.preventDefault();
 
-        <label>Student ID</label>
+            const email = this.elements["email"].value;
+            const password = this.elements["password"].value;
 
-        <input
-            type="text"
-            placeholder="Enter your student ID"
-            required
-        >
+            try {
 
+                const response = await fetch("http://127.0.0.1:8000/api/login/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "include",
+                    body: JSON.stringify({
+                        email: email,
+                        password: password,
+                        role: "student"
+                    })
+                });
 
-        <label>Password</label>
+                const data = await response.json();
 
-        <input
-            type="password"
-            placeholder="Enter your password"
-            required
-        >
+                if (response.ok) {
+                    window.location.href = "student-dashboard.html";
+                } else {
+                    alert(data.error || "Login failed. Please check your credentials.");
+                }
 
+            } catch (error) {
+                alert("Cannot connect to Django. Please make sure the server is running.");
+                console.error(error);
+            }
 
-        <div class="form-options">
-
-            <label class="remember">
-                <input type="checkbox">
-                Remember me
-            </label>
-
-            <a href="#">Forgot password?</a>
-
-        </div>
-
-
-        <button type="submit" class="form-btn">
-            Login as Student →
-        </button>
-
-    </form>
-
-
-    <p class="auth-footer">
-        Not a student?
-        <a href="teacher-login.html">Teacher login</a>
-    </p>
-
-</div>
-```
+        });
+    </script>
 
 </body>
-
 </html>
