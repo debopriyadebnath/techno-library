@@ -13,6 +13,7 @@
 <title>Issued Books | TECHNO Library</title>
 
 <link rel="stylesheet" href="css/style.css">
+<script src="js/library.js" defer></script>
 ```
 
 </head>
@@ -82,19 +83,19 @@
 
         <div class="dashboard-stat">
             <span>📖</span>
-            <strong>42</strong>
+            <strong data-issued-count>0</strong>
             <p>Total Issued</p>
         </div>
 
         <div class="dashboard-stat">
             <span>⏰</span>
-            <strong>08</strong>
+            <strong data-overdue-count>0</strong>
             <p>Overdue</p>
         </div>
 
         <div class="dashboard-stat">
             <span>✓</span>
-            <strong>34</strong>
+            <strong data-ontime-count>0</strong>
             <p>On Time</p>
         </div>
 
@@ -103,7 +104,7 @@
 
     <section class="dashboard-section">
 
-        <div class="library-table">
+        <div class="library-table" data-issued-table>
 
             <div class="table-head">
 

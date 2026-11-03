@@ -4,20 +4,20 @@
 
 <head>
 
-```
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 
 <title>Teacher Login | TECHNO Library</title>
 
 <link rel="stylesheet" href="css/style.css">
-```
 
 </head>
 
 <body class="auth-page">
 
-```
 <div class="auth-box">
 
     <a href="login.html" class="back-link">
@@ -44,14 +44,14 @@
     </div>
 
 
-    <form action="backend/login.php" method="post">
+    <form id="teacherLoginForm" action="http://127.0.0.1:8000/api/login/" method="post">
 
         <input type="hidden" name="role" value="teacher">
 
         <label>Email</label>
 
         <input
-            type="text"
+            type="email"
             name="email"
             placeholder="Enter your email"
             required
@@ -92,9 +92,43 @@
         <a href="student-login.html">Student login</a>
     </p>
 
-</div>
-```
+    </div>
+
+    <script>
+        document.getElementById("teacherLoginForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const email = this.elements["email"].value;
+            const password = this.elements["password"].value;
+
+            try {
+                const response = await fetch("http://127.0.0.1:8000/api/login/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "include",
+                    body: JSON.stringify({
+                        email: email,
+                        password: password,
+                        role: "teacher"
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    localStorage.setItem("libraryUser", JSON.stringify(data));
+                    window.location.href = "teacher-dashboard.html";
+                } else {
+                    alert(data.error || "Login failed. Please check your credentials.");
+                }
+            } catch (error) {
+                alert("Cannot connect to Django. Please make sure the server is running.");
+                console.error(error);
+            }
+        });
+    </script>
 
 </body>
-
 </html>

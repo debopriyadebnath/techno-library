@@ -1,4 +1,11 @@
+
 from django.contrib import admin
 from .models import Book
 
-admin.site.register(Book)
+
+@admin.register(Book)
+class BookAdmin(admin.ModelAdmin):
+    list_display = ('id', 'title', 'author', 'isbn', 'category', 'quantity')
+    list_filter = ('category',)
+    search_fields = ('title', 'author', 'isbn')
+    ordering = ('title',)

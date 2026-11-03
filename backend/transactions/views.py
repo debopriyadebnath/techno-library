@@ -20,17 +20,9 @@ def issue_book(request):
 
     try:
         data = json.loads(request.body)
-
-        student = Profile.objects.get(
-            id=data['user_id'],
-            role='student'
-        )
-
-        book = Book.objects.get(id=data['book_id'])
-
-        if book.quantity <= 0:
+        if not isinstance(data, dict):
             return JsonResponse({
-                'error': 'Book is out of stock'
+                'error': 'Invalid request data'
             }, status=400)
 
         issue_date = date.fromisoformat(data['issue_date'])
@@ -42,6 +34,17 @@ def issue_book(request):
             }, status=400)
 
         with transaction.atomic():
+            student = Profile.objects.get(
+                id=data['user_id'],
+                role='student'
+            )
+            book = Book.objects.select_for_update().get(id=data['book_id'])
+
+            if book.quantity <= 0:
+                return JsonResponse({
+                    'error': 'Book is out of stock'
+                }, status=400)
+
             book.quantity -= 1
             book.save()
 
@@ -142,3 +145,27 @@ def issued_books(request):
     return JsonResponse(data, safe=False)
 
 
+def my_books(request):
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'Authentication required'}, status=401)
+
+    profile = Profile.objects.filter(user=request.user).first()
+    if profile is None:
+        return JsonResponse({'error': 'Profile not found'}, status=404)
+
+    records = Transaction.objects.select_related('book').filter(
+        user=profile
+    ).order_by('-issue_date')
+
+    return JsonResponse([{
+        'id': record.id,
+        'book_id': record.book_id,
+        'book': record.book.title,
+        'author': record.book.author,
+        'issue_date': record.issue_date,
+        'due_date': record.due_date,
+        'return_date': record.return_date,
+        'status': record.status,
+    } for record in records], safe=False)

@@ -10,6 +10,7 @@
 <title>TECHNO Library | Library Management System</title>
 
 <link rel="stylesheet" href="css/style.css">
+<script src="js/library.js" defer></script>
 ```
 
 </head>
@@ -120,17 +121,17 @@
 <section class="stats">
 
     <div class="stat">
-        <strong>1,248+</strong>
+        <strong data-stat="total_books">0</strong>
         <span>Books</span>
     </div>
 
     <div class="stat">
-        <strong>850+</strong>
+        <strong data-stat="total_students">0</strong>
         <span>Students</span>
     </div>
 
     <div class="stat">
-        <strong>42</strong>
+        <strong data-stat="issued_books">0</strong>
         <span>Books Issued Today</span>
     </div>
 
@@ -140,6 +141,19 @@
     </div>
 
 </section>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        const stats = await apiRequest("/books/stats/");
+        document.querySelectorAll("[data-stat]").forEach(element => {
+            element.textContent = stats[element.dataset.stat] ?? element.textContent;
+        });
+    } catch (error) {
+        console.error(error);
+    }
+});
+</script>
 
 
 <!-- FEATURES -->

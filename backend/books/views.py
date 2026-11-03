@@ -2,10 +2,40 @@
 import json
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+from django.db import IntegrityError
 from .models import Book
 from accounts.models import Profile
 from transactions.models import Transaction
 from django.db.models import Sum
+from django.utils import timezone
+
+
+def _validate_book_data(data, existing_book=None):
+    if not isinstance(data, dict):
+        raise ValueError
+
+    fields = ('title', 'author', 'isbn', 'category')
+    values = {
+        field: data.get(
+            field,
+            getattr(existing_book, field) if existing_book else None
+        )
+        for field in fields
+    }
+
+    if any(not isinstance(value, str) or not value.strip() for value in values.values()):
+        raise ValueError
+
+    quantity = data.get(
+        'quantity',
+        existing_book.quantity if existing_book else 1
+    )
+    if isinstance(quantity, bool) or not isinstance(quantity, int) or quantity < 0:
+        raise ValueError
+
+    values['quantity'] = quantity
+    return values
+
 
 @csrf_exempt
 def book_list(request):
@@ -23,21 +53,20 @@ def book_list(request):
     elif request.method == 'POST':
         try:
             data = json.loads(request.body)
+            book_data = _validate_book_data(data)
 
-            book = Book.objects.create(
-                title=data['title'],
-                author=data['author'],
-                isbn=data['isbn'],
-                category=data['category'],
-                quantity=data.get('quantity', 1)
-            )
+            book = Book.objects.create(**book_data)
 
             return JsonResponse({
                 'message': 'Book added successfully!',
                 'book_id': book.id
             }, status=201)
 
-        except (KeyError, ValueError, json.JSONDecodeError):
+        except IntegrityError:
+            return JsonResponse({
+                'error': 'A book with this ISBN already exists'
+            }, status=400)
+        except (ValueError, json.JSONDecodeError):
             return JsonResponse({
                 'error': 'Invalid book data'
             }, status=400)
@@ -60,12 +89,9 @@ def book_detail(request, book_id):
     if request.method == 'PUT':
         try:
             data = json.loads(request.body)
-
-            book.title = data.get('title', book.title)
-            book.author = data.get('author', book.author)
-            book.isbn = data.get('isbn', book.isbn)
-            book.category = data.get('category', book.category)
-            book.quantity = data.get('quantity', book.quantity)
+            book_data = _validate_book_data(data, book)
+            for field, value in book_data.items():
+                setattr(book, field, value)
 
             book.save()
 
@@ -73,6 +99,10 @@ def book_detail(request, book_id):
                 'message': 'Book updated successfully!'
             })
 
+        except IntegrityError:
+            return JsonResponse({
+                'error': 'A book with this ISBN already exists'
+            }, status=400)
         except (ValueError, json.JSONDecodeError):
             return JsonResponse({
                 'error': 'Invalid data'
@@ -109,6 +139,10 @@ def dashboard_stats(request):
     returned_books = Transaction.objects.filter(
         status='returned'
     ).count()
+    overdue_books = Transaction.objects.filter(
+        status='issued',
+        due_date__lt=timezone.localdate()
+    ).count()
 
     return JsonResponse({
         'total_books': total_books,
@@ -116,6 +150,5 @@ def dashboard_stats(request):
         'total_students': total_students,
         'issued_books': issued_books,
         'returned_books': returned_books
+        , 'overdue_books': overdue_books
     })
-
-

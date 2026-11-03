@@ -11,6 +11,7 @@
 <title>Student Dashboard | TECHNO Library</title>
 
 <link rel="stylesheet" href="css/style.css">
+<script src="js/library.js" defer></script>
 ```
 
 </head>
@@ -66,7 +67,7 @@
             </p>
 
             <h1>
-                Good evening, Debopriya 👋
+                Good evening, <span data-user-name>Student</span> 👋
             </h1>
 
         </div>
@@ -82,19 +83,19 @@
 
         <div class="dashboard-stat">
             <span>📚</span>
-            <strong>04</strong>
+            <strong data-stat="issued_books">0</strong>
             <p>Books Issued</p>
         </div>
 
         <div class="dashboard-stat">
             <span>⏰</span>
-            <strong>02</strong>
+            <strong data-stat="overdue_books">0</strong>
             <p>Due Soon</p>
         </div>
 
         <div class="dashboard-stat">
             <span>✓</span>
-            <strong>12</strong>
+            <strong data-stat="returned_books">0</strong>
             <p>Books Returned</p>
         </div>
 
@@ -128,7 +129,7 @@
         </div>
 
 
-        <div class="issued-list">
+        <div class="issued-list" data-dashboard-books>
 
             <div class="issued-row">
 

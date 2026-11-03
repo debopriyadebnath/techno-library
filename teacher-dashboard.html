@@ -13,6 +13,7 @@
 <title>Teacher Dashboard | TECHNO Library</title>
 
 <link rel="stylesheet" href="css/style.css">
+<script src="js/library.js" defer></script>
 ```
 
 </head>
@@ -88,25 +89,25 @@
 
         <div class="dashboard-stat">
             <span>📚</span>
-            <strong>1,248</strong>
+            <strong data-stat="total_books">0</strong>
             <p>Total Books</p>
         </div>
 
         <div class="dashboard-stat">
             <span>🎓</span>
-            <strong>850</strong>
+            <strong data-stat="total_students">0</strong>
             <p>Students</p>
         </div>
 
         <div class="dashboard-stat">
             <span>↗</span>
-            <strong>42</strong>
+            <strong data-stat="issued_books">0</strong>
             <p>Currently Issued</p>
         </div>
 
         <div class="dashboard-stat">
             <span>!</span>
-            <strong>08</strong>
+            <strong data-stat="overdue_books">0</strong>
             <p>Overdue</p>
         </div>
 

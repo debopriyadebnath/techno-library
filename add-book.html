@@ -13,6 +13,7 @@
 <title>Add Book | TECHNO Library</title>
 
 <link rel="stylesheet" href="css/style.css">
+<script src="js/library.js" defer></script>
 ```
 
 </head>
@@ -78,7 +79,7 @@
     </div>
 
 
-    <form class="book-form" action="backend/add-book.php" method="post">
+    <form class="book-form" id="addBookForm">
 
         <div class="form-grid">
 
@@ -168,6 +169,21 @@
 ```
 
 </div>
+<script>
+document.getElementById("addBookForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
+    data.quantity = Number(data.quantity);
+    try {
+        await apiRequest("/books/", { method: "POST", body: JSON.stringify(data) });
+        alert("Book added successfully.");
+        window.location.href = "teacher-books.html";
+    } catch (error) {
+        showError(error);
+    }
+});
+</script>
 
 </body>
 

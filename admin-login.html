@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | TECHNO Library</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="auth-page">
+    <div class="auth-box">
+        <a href="login.html" class="back-link">← Back</a>
+
+        <div class="auth-logo">
+            TECHNO<span>LIBRARY</span>
+        </div>
+
+        <div class="auth-heading">
+            <p class="eyebrow">ADMIN PORTAL</p>
+            <h1>Welcome<br><em>back.</em></h1>
+            <p>Sign in to administer the library.</p>
+        </div>
+
+        <form id="adminLoginForm" action="http://127.0.0.1:8000/api/login/" method="post">
+            <input type="hidden" name="role" value="admin">
+
+            <label>Email</label>
+            <input type="email" name="email" placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Enter your password" required>
+
+            <button type="submit" class="form-btn">Login as Admin →</button>
+        </form>
+
+        <p class="auth-footer">
+            Return to <a href="login.html">account selection</a>
+        </p>
+    </div>
+
+    <script>
+        document.getElementById("adminLoginForm").addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            try {
+                const response = await fetch("http://127.0.0.1:8000/api/login/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "include",
+                    body: JSON.stringify({
+                        email: this.elements["email"].value,
+                        password: this.elements["password"].value,
+                        role: "admin"
+                    })
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    alert(data.error || "Login failed. Please check your credentials.");
+                    return;
+                }
+
+                localStorage.setItem("libraryUser", JSON.stringify(data));
+                window.location.href = "teacher-dashboard.html";
+            } catch (error) {
+                alert("Cannot connect to Django. Please make sure the server is running.");
+                console.error(error);
+            }
+        });
+    </script>
+</body>
+
+</html>

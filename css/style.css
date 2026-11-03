@@ -429,7 +429,7 @@ font-size: 13px;
 
 .role-grid {
 display: grid;
-grid-template-columns: 1fr 1fr;
+grid-template-columns: repeat(3, 1fr);
 gap: 25px;
 margin-top: 55px;
 }
@@ -1445,7 +1445,6 @@ line-height: 1.7;
 }
 
 }
-
 
 
 
