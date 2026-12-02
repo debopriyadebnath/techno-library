@@ -1037,6 +1037,109 @@ color: #4c8a68;
 color: #a77d35;
 }
 
+.book-rating {
+color: #a77d35 !important;
+font-weight: 700;
+}
+
+.book-review {
+margin-top: 16px;
+border-top: 1px solid #e8e4dc;
+padding-top: 12px;
+}
+
+.book-review summary {
+color: #173b34;
+cursor: pointer;
+font-size: 12px;
+font-weight: 700;
+}
+
+.book-review form {
+display: grid;
+gap: 8px;
+margin-top: 12px;
+}
+
+.book-review form label {
+color: #52635e;
+font-size: 11px;
+}
+
+.book-review select,
+.book-review textarea {
+width: 100%;
+padding: 9px;
+border: 1px solid #d8ded9;
+border-radius: 7px;
+font: inherit;
+}
+
+.book-review form .primary-btn {
+width: fit-content;
+border: 0;
+cursor: pointer;
+}
+
+.review-list {
+margin: 10px 0;
+}
+
+.book-review-item {
+padding: 10px 0;
+border-bottom: 1px solid #eeeae2;
+}
+
+.book-review-item strong {
+font-size: 11px;
+}
+
+.book-review-item p {
+margin: 5px 0 0;
+}
+
+.notification-list {
+display: grid;
+gap: 10px;
+}
+
+.loan-notification {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 15px;
+padding: 16px 20px;
+border-radius: 12px;
+background: white;
+}
+
+.notification-overdue {
+border-left: 4px solid #a34a3d;
+}
+
+.notification-upcoming {
+border-left: 4px solid #c6a66d;
+}
+
+.loan-notification strong {
+color: #173b34;
+font-size: 13px;
+}
+
+.loan-notification p,
+.notification-empty {
+color: #71817c;
+font-size: 12px;
+margin: 5px 0 0;
+}
+
+.loan-notification a {
+color: #173b34;
+font-size: 11px;
+font-weight: 700;
+white-space: nowrap;
+}
+
 @media (max-width: 900px) {
 .books-grid {
     grid-template-columns: repeat(2, 1fr);

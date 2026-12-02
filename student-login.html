@@ -94,7 +94,8 @@
 
             try {
 
-                const response = await fetch("http://127.0.0.1:8000/api/login/", {
+                const apiHost = window.location.hostname || "127.0.0.1";
+                const response = await fetch(`http://${apiHost}:8000/api/login/`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"

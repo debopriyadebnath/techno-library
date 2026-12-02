@@ -1,4 +1,5 @@
-const API_URL = "http://127.0.0.1:8000/api";
+const API_HOST = window.location.hostname || "127.0.0.1";
+const API_URL = `http://${API_HOST}:8000/api`;
 
 async function apiRequest(path, options = {}) {
     const response = await fetch(`${API_URL}${path}`, {
@@ -82,13 +83,48 @@ async function loadBooks() {
                 </div>
                 <h3>${escapeHtml(book.title)}</h3>
                 <p>${escapeHtml(book.author)}</p>
+                <p class="book-rating">★ ${Number(book.average_rating).toFixed(1)} (${book.review_count} review${book.review_count === 1 ? "" : "s"})</p>
                 <span class="${book.quantity > 0 ? "available" : "not-available"}">
                     ● ${book.quantity > 0 ? `${book.quantity} available` : "Out of stock"}
                 </span>
                 ${book.quantity > 0 ? `<button class="primary-btn" data-issue-book="${book.id}">Borrow book</button>` : ""}
+                <details class="book-review" data-review-container="${book.id}">
+                    <summary>Reviews and ratings</summary>
+                    <div class="review-list" data-book-reviews></div>
+                    <form data-review-form="${book.id}">
+                        <label>Rating</label>
+                        <select name="rating" required>
+                            <option value="5">5 stars</option>
+                            <option value="4">4 stars</option>
+                            <option value="3">3 stars</option>
+                            <option value="2">2 stars</option>
+                            <option value="1">1 star</option>
+                        </select>
+                        <label>Your review</label>
+                        <textarea name="comment" maxlength="500" rows="3" placeholder="Share your thoughts"></textarea>
+                        <button class="primary-btn" type="submit">Save review</button>
+                    </form>
+                </details>
             </div>
         `).join("") || "<p>No books found.</p>";
     }
+}
+
+async function loadBookReviews(bookId, disclosure) {
+    const data = await apiRequest(`/books/${bookId}/reviews/`);
+    const reviewList = disclosure.querySelector("[data-book-reviews]");
+    const form = disclosure.querySelector("[data-review-form]");
+    reviewList.innerHTML = data.reviews.map(review => `
+        <article class="book-review-item">
+            <strong>${escapeHtml(review.name)} · ${review.rating}/5</strong>
+            <p>${escapeHtml(review.comment || "No written comment.")}</p>
+        </article>
+    `).join("") || "<p>No reviews yet. Be the first to rate this book.</p>";
+    if (data.current_review) {
+        form.elements.rating.value = data.current_review.rating;
+        form.elements.comment.value = data.current_review.comment;
+    }
+    disclosure.dataset.loaded = "true";
 }
 
 async function loadStats() {
@@ -196,6 +232,32 @@ async function loadDashboardBooks() {
     `).join("") || "<p>No books currently issued.</p>";
 }
 
+async function loadNotifications() {
+    const section = document.querySelector("[data-reminder-section]");
+    const container = document.querySelector("[data-notifications]");
+    if (!section || !container) return;
+
+    const data = await apiRequest("/transactions/notifications/");
+    section.hidden = false;
+    container.innerHTML = data.notifications.map(notification => {
+        const overdue = notification.type === "overdue";
+        const message = overdue
+            ? `${notification.days_overdue} day${notification.days_overdue === 1 ? "" : "s"} overdue`
+            : notification.days_remaining === 0
+                ? "Due today"
+                : `Due in ${notification.days_remaining} days`;
+        return `
+            <div class="loan-notification ${overdue ? "notification-overdue" : "notification-upcoming"}">
+                <div>
+                    <strong>${escapeHtml(notification.book)}</strong>
+                    <p>${message} · ${formatDate(notification.due_date)}</p>
+                </div>
+                <a href="student-issued.html">View my books</a>
+            </div>
+        `;
+    }).join("") || '<p class="notification-empty">You are all caught up. No books are overdue or due in the next three days.</p>';
+}
+
 async function loadCurrentUser() {
     const user = await apiRequest("/me/");
     localStorage.setItem("libraryUser", JSON.stringify(user));
@@ -227,7 +289,13 @@ async function issueBook(bookId) {
 async function returnBook(transactionId) {
     await apiRequest(`/transactions/return/${transactionId}/`, { method: "POST" });
     alert("Book returned successfully.");
-    await Promise.all([loadIssuedBooks(), loadMyBooks(), loadBooks(), loadStats()]);
+    await Promise.all([
+        loadIssuedBooks(),
+        loadMyBooks(),
+        loadBooks(),
+        loadStats(),
+        loadNotifications()
+    ]);
 }
 
 function bindSearch(inputSelector, itemSelector) {
@@ -242,7 +310,7 @@ function bindSearch(inputSelector, itemSelector) {
 }
 
 function bindLogout() {
-    document.querySelectorAll('a[href*="logout.php"]').forEach(link => {
+    document.querySelectorAll("[data-logout]").forEach(link => {
         link.addEventListener("click", async event => {
             event.preventDefault();
             try {
@@ -262,6 +330,35 @@ document.addEventListener("click", event => {
     if (returnButton) returnBook(returnButton.dataset.returnBook).catch(showError);
 });
 
+document.addEventListener("toggle", event => {
+    const disclosure = event.target.closest("[data-review-container]");
+    if (disclosure && disclosure.open && disclosure.dataset.loaded !== "true") {
+        loadBookReviews(disclosure.dataset.reviewContainer, disclosure).catch(showError);
+    }
+}, true);
+
+document.addEventListener("submit", event => {
+    const form = event.target.closest("[data-review-form]");
+    if (!form) return;
+    event.preventDefault();
+
+    const bookId = form.dataset.reviewForm;
+    const disclosure = form.closest("[data-review-container]");
+    apiRequest(`/books/${bookId}/reviews/`, {
+        method: "POST",
+        body: JSON.stringify({
+            rating: Number(form.elements.rating.value),
+            comment: form.elements.comment.value
+        })
+    }).then(async data => {
+        const card = form.closest(".book-card");
+        card.querySelector(".book-rating").textContent =
+            `★ ${Number(data.average_rating).toFixed(1)} (${data.review_count} review${data.review_count === 1 ? "" : "s"})`;
+        disclosure.dataset.loaded = "";
+        await loadBookReviews(bookId, disclosure);
+    }).catch(showError);
+});
+
 document.addEventListener("DOMContentLoaded", async () => {
     bindLogout();
     if (!document.querySelector(".dashboard")) return;
@@ -273,7 +370,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             loadStudents(),
             loadIssuedBooks(),
             loadMyBooks(),
-            loadDashboardBooks()
+            loadDashboardBooks(),
+            loadNotifications()
         ]);
         bindSearch(".search-box input", "[data-books-table] .table-row, [data-students-table] .table-row, [data-books-grid] .book-card");
     } catch (error) {

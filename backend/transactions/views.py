@@ -1,9 +1,10 @@
 
 import json
-from datetime import date
+from datetime import date, timedelta
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.db import transaction
+from django.utils import timezone
 from .models import Transaction
 from accounts.models import Profile
 from books.models import Book
@@ -34,10 +35,12 @@ def issue_book(request):
             }, status=400)
 
         with transaction.atomic():
-            student = Profile.objects.get(
-                id=data['user_id'],
-                role='student'
-            )
+            if not request.user.is_authenticated:
+                return JsonResponse(
+                    {'error': 'Authentication required'},
+                    status=401
+                )
+            student = Profile.objects.get(user=request.user, role='student')
             book = Book.objects.select_for_update().get(id=data['book_id'])
 
             if book.quantity <= 0:
@@ -62,8 +65,8 @@ def issue_book(request):
 
     except Profile.DoesNotExist:
         return JsonResponse({
-            'error': 'Student not found'
-        }, status=404)
+            'error': 'Only students can borrow books'
+        }, status=403)
 
     except Book.DoesNotExist:
         return JsonResponse({
@@ -98,7 +101,7 @@ def return_book(request, transaction_id):
                 }, status=400)
 
             record.status = 'returned'
-            record.return_date = date.today()
+            record.return_date = timezone.localdate()
             record.save()
 
             book = Book.objects.select_for_update().get(
@@ -169,3 +172,44 @@ def my_books(request):
         'return_date': record.return_date,
         'status': record.status,
     } for record in records], safe=False)
+
+
+def notifications(request):
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'Authentication required'}, status=401)
+
+    profile = Profile.objects.filter(user=request.user, role='student').first()
+    if profile is None:
+        return JsonResponse(
+            {'error': 'Only students have borrowing reminders.'},
+            status=403
+        )
+
+    today = timezone.localdate()
+    records = Transaction.objects.select_related('book').filter(
+        user=profile,
+        status='issued',
+        due_date__lte=today + timedelta(days=3)
+    ).order_by('due_date')
+
+    reminders = []
+    for record in records:
+        days_remaining = (record.due_date - today).days
+        reminder_type = 'overdue' if days_remaining < 0 else 'due_soon'
+        reminders.append({
+            'transaction_id': record.id,
+            'book_id': record.book_id,
+            'book': record.book.title,
+            'due_date': record.due_date,
+            'type': reminder_type,
+            'days_remaining': days_remaining,
+            'days_overdue': abs(days_remaining) if days_remaining < 0 else 0,
+        })
+
+    return JsonResponse({
+        'notifications': reminders,
+        'overdue_count': sum(item['type'] == 'overdue' for item in reminders),
+        'due_soon_count': sum(item['type'] == 'due_soon' for item in reminders),
+    })

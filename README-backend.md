@@ -1,96 +1,62 @@
-# TECHNO Library backend
+# TECHNO Library
 
-This is a small PHP + MySQL backend. It does not use a framework, so each file has one job.
+The project has a static HTML/CSS/JavaScript frontend and a Django REST-style
+backend. The backend uses PostgreSQL, Django sessions, and JSON endpoints.
 
-## 1. Install XAMPP on Windows
+## Requirements
 
-XAMPP is the easiest option because it includes PHP, Apache, MySQL, and phpMyAdmin.
+- Python with Django installed
+- PostgreSQL with a database named `techno_library`
+- A PostgreSQL driver supported by the installed Django version
 
-1. Download XAMPP from `https://www.apachefriends.org/`.
-2. Install it with **Apache**, **MySQL**, and **phpMyAdmin** selected.
-3. Open **XAMPP Control Panel**.
-4. Click **Start** beside Apache.
-5. Click **Start** beside MySQL.
+The database connection is configured in `backend/config/settings.py`. Set the
+connection details for your local PostgreSQL instance there before starting the
+server. Do not commit real database passwords.
 
-Both services must show a green running status.
+## Start the backend
 
-## 2. Put the project in XAMPP
+From the `backend` directory, apply migrations and start Django:
 
-Copy the whole project folder into:
-
-```text
-C:\xampp\htdocs\
+```powershell
+python manage.py migrate
+python manage.py runserver 127.0.0.1:8000
 ```
 
-It is easier to rename the copied folder to `techno-library`, so the final location is:
+The API is available under `http://127.0.0.1:8000/api/`. Useful endpoints
+include:
 
-```text
-C:\xampp\htdocs\techno-library\index.html
+- `GET /api/books/` — list books, inventory, and review summaries
+- `GET|POST /api/books/<book-id>/reviews/` — read or submit a student review
+- `GET /api/books/stats/` — library dashboard totals
+- `POST /api/login/`, `POST /api/logout/`, and `GET /api/me/` — session access
+- `POST /api/transactions/issue/` — borrow a book
+- `GET /api/transactions/my-books/` — the signed-in user's borrowing history
+- `GET /api/transactions/notifications/` — overdue and upcoming due-date reminders
+
+Book reviews accept a rating from 1 to 5 and an optional comment of up to 500
+characters. A student can edit their own review; each student has one review
+per book.
+
+Borrowing reminders are shown in the student dashboard for overdue loans and
+loans due within the next three days. They are calculated from active
+transactions; no external email service is required.
+
+## Serve the frontend
+
+From the repository root, serve the static pages on an allowed local origin:
+
+```powershell
+python -m http.server 5500
 ```
 
-Do not open the HTML file by double-clicking it. Apache must open it.
+Open `http://127.0.0.1:5500/` or `http://localhost:5500/`. Keep the hostname
+consistent between the frontend URL and the backend API URL so the browser
+session cookie is sent correctly.
 
-## 3. Create the database
+## Tests
 
-1. Open `http://localhost/phpmyadmin` in your browser.
-2. Click **Import**.
-3. Choose `techno library-db/techno_library.sql` from the project.
-4. Click **Import** or **Go** at the bottom.
-5. Confirm that the `techno_library` database appears on the left.
+From the `backend` directory, run:
 
-The SQL file creates the tables and adds the demo users and books automatically.
-
-## 4. Open the website
-
-Open this address:
-
-```text
-http://localhost/techno-library/index.html
+```powershell
+python manage.py test
 ```
-
-Use these accounts:
-
-- Student: `debo@gmail.com` / `1234`
-- Teacher: `teacher@gmail.com` / `1234`
-
-## 5. If MySQL has a password
-
-XAMPP normally uses the `root` user with an empty password. If you created a MySQL password, open `backend/config.php` and change:
-
-```php
-const DB_PASSWORD = '';
-```
-
-to your MySQL password.
-
-## Optional: run without Apache
-
-This alternative requires PHP to be installed and available in the terminal. Open PowerShell inside the project folder and run:
-
-```text
-php -S localhost:8000
-```
-
-Then open `http://localhost:8000/index.html`. MySQL must still be running.
-
-## Demo accounts
-
-- Student: `debo@gmail.com` / `1234`
-- Teacher: `teacher@gmail.com` / `1234`
-
-## Backend files
-
-- `backend/config.php`: database settings and sessions
-- `backend/database.php`: one reusable PDO connection
-- `backend/login.php`: checks a user and starts a session
-- `backend/add-book.php`: saves a teacher's new book
-- `backend/books.php`: returns books as JSON for the frontend
-- `backend/my-books.php`: returns the logged-in student's books
-- `backend/issued-books.php`: returns all currently issued books for a teacher
-- `backend/students.php`: returns students and their issued-book count
-- `backend/stats.php`: returns dashboard numbers
-- `backend/issue-book.php`: gives a book to the logged-in student
-- `backend/return-book.php`: marks a student's book as returned
-- `backend/logout.php`: ends the session
-
-The sample passwords are plain text only to keep this beginner project easy to follow. For a real application, store `password_hash()` values and check them with `password_verify()`.
