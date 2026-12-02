@@ -9,6 +9,7 @@
     <title>Student Login | TECHNO Library</title>
 
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/runtime-config.js" defer></script>
 </head>
 
 <body class="auth-page">
@@ -95,7 +96,8 @@
             try {
 
                 const apiHost = window.location.hostname || "127.0.0.1";
-                const response = await fetch(`http://${apiHost}:8000/api/login/`, {
+                const apiUrl = window.LIBRARY_API_URL || `http://${apiHost}:8000/api`;
+                const response = await fetch(`${apiUrl}/login/`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"

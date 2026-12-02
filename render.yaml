@@ -1,0 +1,28 @@
+databases:
+  - name: techno-library-db
+    databaseName: techno_library
+    user: techno_library
+    plan: free
+
+services:
+  - type: web
+    name: techno-library-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --no-input
+    startCommand: python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+    healthCheckPath: /api/books/
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: techno-library-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "false"
+      - key: ALLOWED_HOSTS
+        value: techno-library-api.onrender.com
+      - key: FRONTEND_ORIGIN
+        value: https://vocal-daffodil-d0164d.netlify.app

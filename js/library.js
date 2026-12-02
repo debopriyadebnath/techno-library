@@ -1,5 +1,5 @@
 const API_HOST = window.location.hostname || "127.0.0.1";
-const API_URL = `http://${API_HOST}:8000/api`;
+const API_URL = window.LIBRARY_API_URL || `http://${API_HOST}:8000/api`;
 
 async function apiRequest(path, options = {}) {
     const response = await fetch(`${API_URL}${path}`, {

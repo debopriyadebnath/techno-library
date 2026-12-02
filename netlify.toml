@@ -1,0 +1,6 @@
+[build]
+  command = "node scripts/build-netlify.cjs"
+  publish = "dist"
+
+[build.environment]
+  LIBRARY_API_URL = "https://techno-library-api.onrender.com/api"

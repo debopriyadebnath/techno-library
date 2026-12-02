@@ -15,3 +15,4 @@ db.sqlite3
 # Django generated files
 staticfiles/
 media/
+/dist/
